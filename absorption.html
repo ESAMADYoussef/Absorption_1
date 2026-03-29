@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>YOUSSAMAD | McCabe-Thiele - Courant Croisé | Opératoire & Étages Clairs</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #050505;
+            --surface: #0f0f12;
+            --mauve-industrial: #8a2be2;
+            --mauve-light: #c084fc;
+            --op-line-color: #3b82f6;
+            --equilibrium-color: #e879f9;
+            --stage-color: #facc15;
+            --text-main: #f0f0f0;
+            --text-dim: #a0a0a0;
+            --border: #2a2a2e;
+            --card-radius: 24px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 15, 18, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--mauve-industrial), var(--mauve-light));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .back-link:hover { color: var(--mauve-light); border-color: var(--mauve-light); background: rgba(138,43,226,0.1); }
+
+        .perf-monitor {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px;
+            background: #000;
+            border-bottom: 1px solid var(--border);
+        }
+        .badge { font-size: 0.7rem; color: var(--text-dim); }
+        .val { color: var(--mauve-light); font-weight: bold; }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        h2, h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+        h2 { color: var(--mauve-light); font-size: 1.8rem; margin-bottom: 0.3rem; }
+        h3 { color: var(--mauve-industrial); margin-bottom: 1.5rem; font-size: 1.4rem; }
+
+        .theory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        .theory-card {
+            background: rgba(138,43,226,0.08);
+            border-left: 3px solid var(--mauve-industrial);
+            padding: 0.8rem 1.2rem;
+            border-radius: 16px;
+            flex: 1;
+            font-size: 0.85rem;
+        }
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: #000000aa;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            background: #1a1a1f;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 12px 14px;
+            border-radius: 14px;
+            outline: none;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        input:focus { border-color: var(--mauve-industrial); box-shadow: 0 0 0 2px rgba(138,43,226,0.3); }
+
+        .btn-run {
+            background: linear-gradient(95deg, var(--mauve-industrial), #a855f7);
+            color: white;
+            border: none;
+            padding: 1rem;
+            width: 100%;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 40px;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .btn-run:hover { transform: scale(1.01); background: linear-gradient(95deg, #c084fc, var(--mauve-industrial)); box-shadow: 0 4px 15px rgba(138,43,226,0.5); }
+
+        #chartWrapper {
+            height: 560px;
+            margin: 1.5rem 0;
+            position: relative;
+            background: #0a0a0c;
+            border-radius: 20px;
+            padding: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px 8px;
+            text-align: center;
+        }
+        th { background: rgba(138, 43, 226, 0.2); color: var(--mauve-light); }
+        td { background: #0a0a0c; }
+
+        .result-summary {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 0.8rem 0;
+            background: linear-gradient(120deg, #fff, #f0a0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .legend-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            background: #0c0c10;
+            padding: 0.6rem;
+            border-radius: 40px;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            margin-right: 6px;
+        }
+        @media (max-width: 700px) {
+            .container { padding: 0 1rem; }
+            #chartWrapper { height: 420px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">⚗️ YOUSSAMAD | ABSORPTION CROISÉE</div>
+    <a href="/" class="back-link">← Accueil</a>
+</header>
+
+<div class="perf-monitor">
+    <div class="badge"><i>⚡ CALC:</i> <span id="calc-time" class="val">0.00ms</span></div>
+    <div class="badge"><i>🎨 RENDER:</i> <span id="render-time" class="val">0.00ms</span></div>
+    <div class="badge"><i>🧠 RAM EST:</i> <span id="ram-usage" class="val">0.00MB</span></div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>🔁 Modélisation Courant Croisé – McCabe-Thiele</h2>
+        <div class="theory-grid">
+            <div class="theory-card">
+                📐 <strong>Bilan par étage (inerte)</strong><br>
+                G'(Y<sub>i-1</sub> – Y<sub>i</sub>) = L'·X<sub>i</sub><br>
+                <div class="formula">👉 Y<sub>i</sub> = Y<sub>i-1</sub> / (1 + m·G'/L')</div>
+            </div>
+            <div class="theory-card">
+                ⚖️ <strong>Équilibre & Droite Opératoire</strong><br>
+                Équilibre : Y* = m·X<br>
+                Opératoire (étage i) : Y = Y<sub>entrant,i</sub> – (L'/G')·X<br>
+                <span style="color:#3b82f6">Pente = -L'/G'</span> — tracée pour visualiser le gradient.
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🎛️ Paramètres de simulation</h3>
+        <div class="grid-inputs">
+            <div class="input-group"><label>G' (mol inerte/h)</label><input type="number" id="gp" value="1000" step="10"></div>
+            <div class="input-group"><label>L' (solvant pur / étage)</label><input type="number" id="lp" value="500" step="10"></div>
+            <div class="input-group"><label>y₀ (fraction molaire gaz entrée)</label><input type="number" step="0.001" id="y0" value="0.06"></div>
+            <div class="input-group"><label>m (constante Henry)</label><input type="number" step="0.05" id="m" value="0.5"></div>
+            <div class="input-group"><label>Nombre d'étages</label><input type="number" id="n_etages" value="4" min="1" max="12"></div>
+        </div>
+        <button class="btn-run" onclick="executerCalcul()">📊 TRACER ÉTAGES CLAIRS + COURBE ÉQUILIBRE + DROITE OPÉRATOIRE</button>
+    </div>
+
+    <div id="resultsCard" class="card" style="display:none;">
+        <h3>📈 Diagramme McCabe-Thiele – Construction explicite des étages</h3>
+        <div id="tauxGlobal" class="result-summary"></div>
+        <div id="chartWrapper">
+            <canvas id="mcCabeChart"></canvas>
+        </div>
+        <div class="legend-panel">
+            <span><span class="legend-dot" style="background: #e100ff;"></span> Courbe d'équilibre Y = m·X</span>
+            <span><span class="legend-dot" style="background: #facc15;"></span> ◇ Points de construction (marches)</span>
+            <span><span class="legend-dot" style="background: #3b82f6;"></span> 🔵 Droite Opératoire (pente -L'/G') — reliant Y₀ à l'axe</span>
+            <span><span class="legend-dot" style="background: white; border-radius:10px;"></span> Ligne blanche : escalier des étages</span>
+        </div>
+        <table id="tableEtages">
+            <thead><tr><th>Étage</th><th>Y entrant (mol/inerte)</th><th>Y sortant (Y_out)</th><th>X sortant (X_out)</th><th>Efficacité partielle</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let chartInstance = null;
+
+    function calculAbsorptionCroise(gp, lp, y0Frac, mHenry, nbEtages) {
+        let Gp = parseFloat(gp);
+        let Lp = parseFloat(lp);
+        let y0 = parseFloat(y0Frac);
+        let m = parseFloat(mHenry);
+        let N = parseInt(nbEtages);
+        
+        if (isNaN(Gp) || isNaN(Lp) || isNaN(y0) || isNaN(m) || N < 1) throw new Error("Valeurs invalides");
+        
+        let Y0 = y0 / (1 - y0);
+        let rapport = (m * Gp) / Lp;
+        
+        let etages = [];
+        let Y_actuel = Y0;
+        for (let i = 1; i <= N; i++) {
+            let Y_suiv = Y_actuel / (1 + rapport);
+            let X_sort = (m !== 0) ? (Y_suiv / m) : 0;
+            let efficaciteEtape = ((Y_actuel - Y_suiv) / Y_actuel) * 100;
+            etages.push({
+                n: i,
+                Y_in: Y_actuel,
+                Y_out: Y_suiv,
+                X_out: X_sort,
+                efficacite: efficaciteEtape.toFixed(2)
+            });
+            Y_actuel = Y_suiv;
+        }
+        let Y_final = etages[etages.length-1].Y_out;
+        let rendementGlobal = (((Y0 - Y_final) / Y0) * 100).toFixed(2);
+        
+        return { etages, rendementGlobal, Y0, Y_final, m, Gp, Lp, rapport };
+    }
+
+    function genererDonneesGraphiquesComplet(dataCalc) {
+        const { etages, Y0, m, Gp, Lp } = dataCalc;
+        let maxX_etages = Math.max(...etages.map(e => e.X_out), 0.02);
+        let maxX_plot = Math.min(maxX_etages * 1.35, 0.55);
+        let maxY_plot = Math.max(Y0, m * maxX_plot) * 1.1;
+        
+        let equilibrePoints = [];
+        for (let i = 0; i <= 50; i++) {
+            let X = (i / 50) * maxX_plot;
+            equilibrePoints.push({ x: X, y: m * X });
+        }
+        
+        let stagesSteps = [{ x: 0, y: Y0 }];
+        for (let i = 0; i < etages.length; i++) {
+            const et = etages[i];
+            stagesSteps.push({ x: et.X_out, y: et.Y_in });
+            stagesSteps.push({ x: et.X_out, y: et.Y_out });
+            if (i < etages.length - 1) stagesSteps.push({ x: 0, y: et.Y_out });
+        }
+        
+        let operatingLinePoints = [];
+        let penteOp = -(Lp / Gp);
+        for (let x = 0; x <= maxX_plot; x += maxX_plot / 20) {
+            let y_op = Y0 + penteOp * x;
+            if (y_op >= 0) operatingLinePoints.push({ x: x, y: y_op });
+        }
+        
+        return { equilibrePoints, stagesSteps, operatingLinePoints, maxX_plot, maxY_plot };
+    }
+
+    async function executerCalcul() {
+        const t0 = performance.now();
+        
+        const gp = document.getElementById('gp').value;
+        const lp = document.getElementById('lp').value;
+        const y0Val = document.getElementById('y0').value;
+        const mVal = document.getElementById('m').value;
+        const nEtagesVal = document.getElementById('n_etages').value;
+        
+        try {
+            const dataCalc = calculAbsorptionCroise(gp, lp, y0Val, mVal, nEtagesVal);
+            const t1 = performance.now();
+            
+            afficherResultatsAvecGraphique(dataCalc);
+            const t2 = performance.now();
+            
+            updatePerformanceMetrics(t0, t1, t2, dataCalc);
+        } catch (err) {
+            alert("❌ Erreur : " + err.message);
+        }
+    }
+
+    function updatePerformanceMetrics(t0, t1, t2, data) {
+        document.getElementById('calc-time').innerText = (t1 - t0).toFixed(3) + "ms";
+        document.getElementById('render-time').innerText = (t2 - t1).toFixed(3) + "ms";
+        const estBytes = (JSON.stringify(data).length * 2) + 50000; 
+        document.getElementById('ram-usage').innerText = (estBytes / 1024 / 1024).toFixed(3) + "MB";
+    }
+
+    function afficherResultatsAvecGraphique(dataCalc) {
+        const { etages, rendementGlobal, Y0, m, Gp, Lp } = dataCalc;
+        document.getElementById('resultsCard').style.display = 'block';
+        document.getElementById('tauxGlobal').innerHTML = `🏆 RENDEMENT GLOBAL : ${rendementGlobal} %`;
+        
+        const tbody = document.querySelector('#tableEtages tbody');
+        tbody.innerHTML = '';
+        etages.forEach(et => {
+            tbody.innerHTML += `<tr><td>${et.n}</td><td>${et.Y_in.toFixed(6)}</td><td>${et.Y_out.toFixed(6)}</td><td>${et.X_out.toFixed(6)}</td><td>${et.efficacite}%</td></tr>`;
+        });
+        
+        const graphData = genererDonneesGraphiquesComplet(dataCalc);
+        const ctx = document.getElementById('mcCabeChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+        
+        chartInstance = new Chart(ctx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    { label: 'Equilibre', data: graphData.equilibrePoints, borderColor: '#e879f9', showLine: true, pointRadius: 0 },
+                    { label: 'Etages', data: graphData.stagesSteps, borderColor: '#ffffff', showLine: true, pointBackgroundColor: '#facc15' },
+                    { label: 'Opératoire', data: graphData.operatingLinePoints, borderColor: '#3b82f6', showLine: true, borderDash: [5, 5] }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { type: 'linear', min: 0, max: graphData.maxX_plot, grid: { color: '#252530' } },
+                    y: { type: 'linear', min: 0, max: graphData.maxY_plot, grid: { color: '#252530' } }
+                },
+                plugins: { legend: { labels: { color: '#fff' } } }
+            }
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => executerCalcul(), 100);
+    });
+</script>
+</body>
+</html>

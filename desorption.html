@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>YOUSSAMAD | Désorption - McCabe-Thiele | Violet Theme</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #050505;
+            --surface: #0f0f12;
+            --violet-primary: #8a2be2;
+            --violet-light: #b388ff;
+            --violet-glow: #c084fc;
+            --violet-dark: #6a1cb0;
+            --equilibrium-color: #c084fc;
+            --op-line-color: #b388ff;
+            --stage-color: #e879f9;
+            --text-main: #f0f0f0;
+            --text-dim: #b0b0b0;
+            --border: #2a2a2e;
+            --card-radius: 24px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #050505 0%, #0a0a15 100%);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        header {
+            border-bottom: 1px solid var(--violet-primary);
+            background: rgba(15, 15, 18, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--violet-light), var(--violet-primary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(138,43,226,0.3);
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .back-link:hover { color: var(--violet-light); border-color: var(--violet-primary); background: rgba(138,43,226,0.1); }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: rgba(15, 15, 18, 0.8);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        h2, h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+        h2 { color: var(--violet-light); font-size: 1.8rem; margin-bottom: 0.3rem; }
+        h3 { color: var(--violet-primary); margin-bottom: 1.5rem; font-size: 1.4rem; }
+
+        .theory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        .theory-card {
+            background: rgba(138,43,226,0.08);
+            border-left: 3px solid var(--violet-primary);
+            padding: 0.8rem 1.2rem;
+            border-radius: 16px;
+            flex: 1;
+            font-size: 0.85rem;
+        }
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: #000000aa;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--violet-light);
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            background: #1a1a1f;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 12px 14px;
+            border-radius: 14px;
+            outline: none;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        input:focus { border-color: var(--violet-primary); box-shadow: 0 0 0 2px rgba(138,43,226,0.3); }
+
+        .btn-run {
+            background: linear-gradient(95deg, var(--violet-primary), var(--violet-dark));
+            color: white;
+            border: none;
+            padding: 1rem;
+            width: 100%;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 40px;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .btn-run:hover { transform: scale(1.01); box-shadow: 0 4px 15px rgba(138,43,226,0.5); }
+
+        #chartWrapper {
+            height: 560px;
+            margin: 1.5rem 0;
+            background: #0a0a0c;
+            border-radius: 20px;
+            padding: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px 8px;
+            text-align: center;
+        }
+        th { background: rgba(138,43,226,0.2); color: var(--violet-light); }
+
+        .result-summary {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 0.8rem 0;
+            background: linear-gradient(120deg, #fff, var(--violet-light));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .legend-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            background: rgba(138,43,226,0.1);
+            padding: 0.6rem;
+            border-radius: 40px;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 20px;
+            height: 4px;
+            border-radius: 4px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .legend-dot.circle {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        @media (max-width: 700px) {
+            .container { padding: 0 1rem; }
+            #chartWrapper { height: 420px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">💜 YOUSSAMAD | DÉSORPTION (Stripping)</div>
+    <a href="/" class="back-link">← Accueil</a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>📉 Désorption – Méthode McCabe-Thiele</h2>
+        <div class="theory-grid">
+            <div class="theory-card">
+                🔄 <strong>Principe</strong><br>
+                Transfert du soluté de la phase <strong style="color:var(--violet-light)">liquide</strong> vers la phase <strong style="color:var(--violet-light)">gazeuse</strong>.<br>
+                Gaz entrant : inerte pur (Y_in = 0)
+            </div>
+            <div class="theory-card">
+                ⚖️ <strong>Équilibre & Bilan</strong><br>
+                Équilibre : Y* = m·X<br>
+                Bilan : L'(X_in - X_out) = G'(Y_out - Y_in)
+            </div>
+            <div class="theory-card">
+                📐 <strong>Droite Opératoire</strong><br>
+                Y = (L'/G')·(X - X_cible)<br>
+                Pente = <strong style="color:var(--violet-light)">L'/G'</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🎛️ Paramètres de la colonne de désorption</h3>
+        <div class="grid-inputs">
+            <div class="input-group"><label>🔵 G' (Gaz inerte - mol/h)</label><input type="number" id="gp" value="500" step="10"></div>
+            <div class="input-group"><label>🟣 L' (Débit liquide - mol/h)</label><input type="number" id="lp" value="800" step="10"></div>
+            <div class="input-group"><label>📊 x₀ (Fraction molaire entrée)</label><input type="number" step="0.001" id="x0" value="0.04"></div>
+            <div class="input-group"><label>📈 m (Constante de Henry)</label><input type="number" step="0.5" id="m" value="25"></div>
+            <div class="input-group"><label>🎯 x_cible (Fraction sortie)</label><input type="number" step="0.001" id="x_target" value="0.004"></div>
+        </div>
+        <button class="btn-run" onclick="executerCalculDesorption()">🚀 LANCER LA SIMULATION & TRACER</button>
+    </div>
+
+    <div id="resultsCard" class="card" style="display:none;">
+        <h3>📈 Diagramme McCabe-Thiele – Désorption</h3>
+        <div id="tauxGlobal" class="result-summary"></div>
+        <div id="chartWrapper">
+            <canvas id="desorptionChart"></canvas>
+        </div>
+        <div class="legend-panel">
+            <span><span class="legend-dot" style="background: #c084fc;"></span> 🟣 Courbe d'équilibre (Y = m·X)</span>
+            <span><span class="legend-dot" style="background: #b388ff;"></span> 🔵 Droite Opératoire (pente L'/G')</span>
+            <span><span class="legend-dot" style="background: #e879f9;"></span> 🟡 Marches de désorption (étages)</span>
+            <span><span class="legend-dot circle" style="background: #ffffff;"></span> ⚪ Points d'intersection</span>
+        </div>
+        <table id="tableEtages">
+            <thead>
+                <tr><th>Étage</th><th>X entrée (liq)</th><th>X sortie (liq)</th><th>Y sortie (gaz)</th><th>Efficacité</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p style="font-size:0.7rem; text-align:center; margin-top:1rem; color:var(--violet-light);">
+            💜 Droite opératoire : Y = (L'/G')·(X - X_cible) | Construction des étages par méthode McCabe-Thiele
+        </p>
+    </div>
+</div>
+
+<script>
+    let chartInstance = null;
+
+    async function executerCalculDesorption() {
+        const gp = parseFloat(document.getElementById('gp').value);
+        const lp = parseFloat(document.getElementById('lp').value);
+        const x0 = parseFloat(document.getElementById('x0').value);
+        const m = parseFloat(document.getElementById('m').value);
+        const x_target = parseFloat(document.getElementById('x_target').value);
+
+        if (isNaN(gp) || isNaN(lp) || isNaN(x0) || isNaN(m) || isNaN(x_target)) {
+            alert("Veuillez remplir tous les champs");
+            return;
+        }
+
+        try {
+            const response = await fetch('/calculer-desorption', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gp, lp, x0, m, x_target })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                afficherResultats(data);
+            } else {
+                alert("Erreur : " + data.error);
+            }
+        } catch (err) {
+            console.warn("Serveur non accessible, utilisation du mode démo");
+            const demoData = genererDemoData(gp, lp, x0, m, x_target);
+            afficherResultats(demoData);
+        }
+    }
+
+    function genererDemoData(gp, lp, x0_frac, m, x_target_frac) {
+        const X0 = x0_frac / (1 - x0_frac);
+        const X_cible = x_target_frac / (1 - x_target_frac);
+        const rapport = gp / lp;
+        const penteOp = lp / gp;
+        
+        let stages = [];
+        let currentX = X0;
+        let Y_in = 0;
+        let n = 0;
+        
+        while (currentX > X_cible && n < 30) {
+            n++;
+            const Y_out = m * currentX;
+            let X_out = currentX - rapport * (Y_out - Y_in);
+            if (X_out < 0) X_out = 0;
+            stages.push({
+                n: n,
+                X_in: currentX,
+                X_out: X_out,
+                Y_out: Y_out,
+                Y_in: Y_in
+            });
+            currentX = X_out;
+            Y_in = Y_out;
+        }
+        
+        const maxX = Math.max(X0, X_cible) * 1.3;
+        const pts_equilibre = [];
+        for (let i = 0; i <= 100; i++) {
+            const x = (maxX / 100) * i;
+            pts_equilibre.push({ x: x, y: m * x });
+        }
+        
+        const operating_line = [];
+        for (let x = X_cible; x <= maxX; x += (maxX - X_cible) / 50) {
+            const y = penteOp * (x - X_cible);
+            if (y >= 0) operating_line.push({ x: x, y: y });
+        }
+        
+        const stair_steps = [];
+        if (stages.length) {
+            stair_steps.push({ x: X0, y: 0 });
+            for (let i = 0; i < stages.length; i++) {
+                stair_steps.push({ x: stages[i].X_in, y: stages[i].Y_out });
+                stair_steps.push({ x: stages[i].X_out, y: stages[i].Y_out });
+                if (i < stages.length - 1) {
+                    stair_steps.push({ x: stages[i].X_out, y: stages[i+1].Y_in });
+                } else {
+                    stair_steps.push({ x: stages[i].X_out, y: 0 });
+                }
+            }
+        }
+        
+        const stage_points = [];
+        stages.forEach(s => {
+            stage_points.push({ x: s.X_in, y: s.Y_out });
+            stage_points.push({ x: s.X_out, y: s.Y_out });
+        });
+        
+        const rendement = ((X0 - (stages[stages.length-1]?.X_out || X0)) / X0 * 100);
+        
+        return {
+            success: true,
+            n_calcule: stages.length,
+            rendement: rendement.toFixed(2),
+            X0: X0,
+            pente_operatoire: penteOp,
+            etages: stages,
+            pts_equilibre: pts_equilibre,
+            operating_line: operating_line,
+            stair_steps: stair_steps,
+            stage_points: stage_points
+        };
+    }
+
+    function afficherResultats(data) {
+        document.getElementById('resultsCard').style.display = 'block';
+        
+        const xFinalFrac = data.etages.length > 0 ? 
+            data.etages[data.etages.length-1].X_out / (1 + data.etages[data.etages.length-1].X_out) : 0;
+        
+        document.getElementById('tauxGlobal').innerHTML = `
+            💜 RENDEMENT : ${data.rendement}% &nbsp;|&nbsp;
+            📊 Étages théoriques : ${data.n_calcule} &nbsp;|&nbsp;
+            📐 Pente L'/G' = ${data.pente_operatoire.toFixed(4)}
+        `;
+        
+        // Tableau des étages
+        const tbody = document.querySelector('#tableEtages tbody');
+        tbody.innerHTML = '';
+        data.etages.forEach(et => {
+            const efficacite = ((et.X_in - et.X_out) / et.X_in * 100).toFixed(1);
+            tbody.innerHTML += `
+                <tr>
+                    <td style="color:var(--violet-light); font-weight:bold;">${et.n}</td>
+                    <td>${et.X_in.toFixed(6)}</td>
+                    <td>${et.X_out.toFixed(6)}</td>
+                    <td>${et.Y_out.toFixed(6)}</td>
+                    <td>${efficacite}%</td>
+                </tr>
+            `;
+        });
+        
+        // Graphique
+        const ctx = document.getElementById('desorptionChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+        
+        // Calcul des limites
+        let maxX = Math.max(...data.pts_equilibre.map(p => p.x), ...(data.operating_line.map(p => p.x) || [0]));
+        let maxY = Math.max(...data.pts_equilibre.map(p => p.y), ...(data.operating_line.map(p => p.y) || [0]));
+        maxX = maxX * 1.05;
+        maxY = maxY * 1.1;
+        
+        const datasets = [
+            {
+                label: '💜 Courbe d\'équilibre (Y = m·X)',
+                data: data.pts_equilibre,
+                borderColor: '#c084fc',
+                backgroundColor: 'transparent',
+                borderWidth: 3,
+                pointRadius: 0,
+                tension: 0,
+                showLine: true,
+                order: 2
+            },
+            {
+                label: '🔵 Droite Opératoire (L\'/G\')',
+                data: data.operating_line || [],
+                borderColor: '#b388ff',
+                backgroundColor: 'transparent',
+                borderWidth: 3,
+                pointRadius: 0,
+                tension: 0,
+                showLine: true,
+                borderDash: [8, 6],
+                order: 2
+            },
+            {
+                label: '🟡 Marches de désorption (étages)',
+                data: data.stair_steps || [],
+                borderColor: '#e879f9',
+                backgroundColor: 'transparent',
+                borderWidth: 2.5,
+                pointRadius: 0,
+                tension: 0,
+                showLine: true,
+                order: 1
+            },
+            {
+                label: '⚪ Points d\'intersection',
+                data: data.stage_points || [],
+                borderColor: 'transparent',
+                backgroundColor: '#ffffff',
+                pointRadius: 4,
+                pointBorderColor: '#c084fc',
+                pointBorderWidth: 1.5,
+                showLine: false,
+                order: 3
+            }
+        ];
+        
+        chartInstance = new Chart(ctx, {
+            type: 'scatter',
+            data: { datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: { display: true, text: 'X (mol soluté / mol solvant) — Concentration liquide', color: '#aaa' },
+                        grid: { color: '#252530' },
+                        ticks: { color: '#ccc' },
+                        min: 0,
+                        max: maxX
+                    },
+                    y: {
+                        title: { display: true, text: 'Y (mol soluté / mol inerte) — Concentration gazeuse', color: '#aaa' },
+                        grid: { color: '#252530' },
+                        ticks: { color: '#ccc' },
+                        min: 0,
+                        max: maxY
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `(${ctx.parsed.x.toFixed(5)}, ${ctx.parsed.y.toFixed(5)})`
+                        }
+                    },
+                    legend: {
+                        labels: { color: '#e0e0e0', font: { size: 10 }, usePointStyle: true }
+                    }
+                }
+            }
+        });
+        
+        document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    // Mode démo au chargement
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => executerCalculDesorption(), 100);
+    });
+</script>
+</body>
+</html>

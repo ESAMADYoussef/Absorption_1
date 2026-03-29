@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOUSSAMAD | Cours Complet - Absorption & Désorption</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #05050a;
+            --surface: #0f0f14;
+            --surface-light: #1a1a22;
+            --mauve-primary: #8a2be2;
+            --mauve-dark: #6b21b5;
+            --mauve-light: #c084fc;
+            --text-main: #f0f0f0;
+            --text-dim: #a0a0a8;
+            --border: #2a2a32;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(5, 5, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(138, 43, 226, 0.3);
+            z-index: 1000;
+            padding: 1rem 2rem;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--mauve-primary), var(--mauve-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--mauve-light);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 2rem 4rem;
+            background: linear-gradient(135deg, rgba(138,43,226,0.1) 0%, rgba(5,5,10,1) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(138,43,226,0.05) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff, var(--mauve-light), var(--mauve-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+        }
+
+        /* Sections */
+        .section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--mauve-light);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: var(--mauve-primary);
+            margin: 1rem auto 0;
+            border-radius: 3px;
+        }
+
+        /* Cartes de cours */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .course-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.3s;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--mauve-primary);
+            box-shadow: 0 20px 40px rgba(138,43,226,0.2);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--mauve-dark), var(--mauve-primary));
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .card-header i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-header h3 {
+            font-size: 1.3rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-body p {
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .formula {
+            background: rgba(138,43,226,0.1);
+            border-left: 3px solid var(--mauve-primary);
+            padding: 0.8rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Grille de concepts */
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .concept-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: 0.3s;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .concept-card:hover {
+            transform: scale(1.02);
+            background: var(--surface-light);
+        }
+
+        .concept-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--mauve-primary), var(--mauve-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.8rem;
+        }
+
+        /* Graphique animé */
+        .diagram-container {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid var(--border);
+        }
+
+        .process-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .flow-item {
+            flex: 1;
+            text-align: center;
+            min-width: 120px;
+            animation: pulse 2s infinite;
+        }
+
+        .flow-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--surface-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-size: 2rem;
+            border: 2px solid var(--mauve-primary);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tableaux */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid var(--border);
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .data-table th {
+            background: var(--surface-light);
+            color: var(--mauve-light);
+        }
+
+        /* Boutons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, var(--mauve-primary), var(--mauve-light));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(138,43,226,0.4);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--mauve-primary);
+            color: var(--mauve-light);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-col h4 {
+            color: var(--mauve-light);
+            margin-bottom: 1rem;
+        }
+
+        .footer-col p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: #555;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .section-title { font-size: 1.8rem; }
+            .process-flow { flex-direction: column; }
+            .nav-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">YOUSSAMAD | ABSORPTION</a>
+            <div class="nav-links">
+                <a href="#accueil" class="active">Accueil</a>
+                <a href="#cours-absorption">Absorption</a>
+                <a href="#cours-desorption">Désorption</a>
+                <a href="#notions">Notions Clés</a>
+                <a href="/Shemaprocede">Simulateur</a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="accueil" class="hero">
+        <div class="hero-content">
+            <h1>🧠 Absorption & Désorption<br>Guide Complet</h1>
+            <p>Maîtrisez les phénomènes de transfert de matière avec nos cours interactifs, animations et simulateurs industriels</p>
+            <div class="btn-group">
+                <a href="#cours-absorption" class="btn btn-primary"><i class="fas fa-cloud-upload-alt"></i> Cours Absorption</a>
+                <a href="#cours-desorption" class="btn btn-primary"><i class="fas fa-cloud-download-alt"></i> Cours Désorption</a>
+                <a href="/Shemaprocede" class="btn btn-outline"><i class="fas fa-chalkboard"></i> Simulateur</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- COURS ABSORPTION -->
+    <section id="cours-absorption" class="section">
+        <h2 class="section-title">📖 L'ABSORPTION GAZ-LIQUIDE</h2>
+        <div class="course-grid">
+            <div class="course-card">
+                <div class="card-header">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h3>Définition & Principes</h3>
+                </div>
+                <div class="card-body">
+                    <p>L'absorption est un procédé de séparation où un constituant gazeux (soluté) est transféré vers un solvant liquide. C'est une opération unitaire essentielle dans l'industrie chimique et pétrolière.</p>
+                    <div class="formula">
+                        <strong>📐 Bilan matière général :</strong><br>
+                        G'·(Y₁ - Y₂) = L'·(X₂ - X₁)
+                    </div>
+                    <p><strong>Applications :</strong> Traitement des gaz acides (CO₂, H₂S), récupération de solvants, purification de gaz naturel.</p>
+                </div>
+            </div>
+            
+            <div class="course-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Courbe d'Équilibre</h3>
+                </div>
+                <div class="card-body">
+                    <p>La relation d'équilibre entre les phases est décrite par la loi de Henry pour les solutions diluées.</p>
+                    <div class="formula">
+                        <strong>⚖️ Loi de Henry :</strong><br>
+                        Y* = m · X<br>
+                        <small>Y* : fraction molaire du soluté dans le gaz à l'équilibre<br>X : fraction molaire dans le liquide<br>m : constante de Henry</small>
+                    </div>
+                    <p>La constante m dépend de la température et de la pression. Plus m est faible, plus le soluté est soluble.</p>
+                </div>
+            </div>
+            
+            <div class="course-card">
+                <div class="card-header">
+                    <i class="fas fa-draw-polygon"></i>
+                    <h3>Méthode de McCabe-Thiele</h3>
+                </div>
+                <div class="card-body">
+                    <p>Construction graphique pour déterminer le nombre d'étages théoriques nécessaires.</p>
+                    <div class="formula">
+                        <strong>📉 Droite opératoire :</strong><br>
+                        Y = Y₀ - (L'/G')·X<br>
+                        <strong>Pente = -L'/G'</strong>
+                    </div>
+                    <p>La construction en escalier entre la droite opératoire et la courbe d'équilibre donne le nombre d'étages.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COURS DÉSORPTION -->
+    <section id="cours-desorption" class="section">
+        <h2 class="section-title">♻️ LA DÉSORPTION & RÉGÉNÉRATION</h2>
+        <div class="course-grid">
+            <div class="course-card">
+                <div class="card-header" style="background: linear-gradient(135deg, #9d4edd, #e879f9);">
+                    <i class="fas fa-sync-alt"></i>
+                    <h3>Principe de Désorption</h3>
+                </div>
+                <div class="card-body">
+                    <p>La désorption est l'opération inverse de l'absorption : le soluté est extrait du solvant chargé pour régénérer le liquide.</p>
+                    <div class="formula">
+                        <strong>📐 Bilan désorption :</strong><br>
+                        L'·(X₁ - X₂) = G'·(Y₂ - Y₁)
+                    </div>
+                    <p><strong>Techniques :</strong> Stripping à la vapeur, chauffage, dépression, ou utilisation d'un gaz inerte.</p>
+                </div>
+            </div>
+            
+            <div class="course-card">
+                <div class="card-header" style="background: linear-gradient(135deg, #9d4edd, #e879f9);">
+                    <i class="fas fa-chart-simple"></i>
+                    <h3>Équilibre en Désorption</h3>
+                </div>
+                <div class="card-body">
+                    <p>La même relation d'équilibre s'applique, mais le transfert se fait du liquide vers le gaz.</p>
+                    <div class="formula">
+                        <strong>X_out = X_in / (1 + m·G'/L')</strong><br>
+                        <small>Facteur de désorption = m·G'/L'</small>
+                    </div>
+                    <p>Plus le facteur est grand, plus la désorption est efficace.</p>
+                </div>
+            </div>
+            
+            <div class="course-card">
+                <div class="card-header" style="background: linear-gradient(135deg, #9d4edd, #e879f9);">
+                    <i class="fas fa-recycle"></i>
+                    <h3>Procédé Complet</h3>
+                </div>
+                <div class="card-body">
+                    <p>L'absorption et la désorption sont combinées pour recycler le solvant et récupérer le soluté.</p>
+                    <div class="formula">
+                        <strong>🏭 Bilan global :</strong><br>
+                        Rendement = (soluté absorbé / soluté entrant) × 100
+                    </div>
+                    <p>Le solvant régénéré est renvoyé vers l'absorption, créant un cycle fermé.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOTIONS CLÉS AVEC ANIMATION -->
+    <section id="notions" class="section">
+        <h2 class="section-title">🔬 NOTIONS FONDAMENTALES</h2>
+        
+        <div class="diagram-container">
+            <h3 style="text-align: center; color: var(--mauve-light); margin-bottom: 1.5rem;">🔄 Schéma de Procédé Animé</h3>
+            <div class="process-flow">
+                <div class="flow-item">
+                    <div class="flow-icon"><i class="fas fa-wind"></i></div>
+                    <p><strong>Gaz Sale</strong><br>Y₀ = 0,06</p>
+                </div>
+                <div class="flow-item"><i class="fas fa-arrow-right" style="font-size: 2rem;"></i></div>
+                <div class="flow-item">
+                    <div class="flow-icon" style="border-color: var(--mauve-primary);"><i class="fas fa-church"></i></div>
+                    <p><strong>ABSORPTION</strong><br>Liquide frais</p>
+                </div>
+                <div class="flow-item"><i class="fas fa-arrow-right" style="font-size: 2rem;"></i></div>
+                <div class="flow-item">
+                    <div class="flow-icon"><i class="fas fa-leaf"></i></div>
+                    <p><strong>Gaz Purifié</strong><br>y_sortie &lt; cible</p>
+                </div>
+            </div>
+            <div class="process-flow">
+                <div class="flow-item">
+                    <div class="flow-icon"><i class="fas fa-tint"></i></div>
+                    <p><strong>Liquide Chargé</strong><br>X_riche</p>
+                </div>
+                <div class="flow-item"><i class="fas fa-arrow-right" style="font-size: 2rem;"></i></div>
+                <div class="flow-item">
+                    <div class="flow-icon" style="border-color: #e879f9;"><i class="fas fa-fire"></i></div>
+                    <p><strong>DÉSORPTION</strong><br>Gaz stripping</p>
+                </div>
+                <div class="flow-item"><i class="fas fa-arrow-right" style="font-size: 2rem;"></i></div>
+                <div class="flow-item">
+                    <div class="flow-icon"><i class="fas fa-water"></i></div>
+                    <p><strong>Solvant Régénéré</strong><br>X_pauvre</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="concepts-grid">
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Facteur d'Absorption</h3>
+                <p>A = L' / (m·G')</p>
+                <p class="formula" style="margin-top: 0.5rem;">A > 1 : absorption favorisée</p>
+            </div>
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fas fa-temperature-high"></i></div>
+                <h3>Influence de T°</h3>
+                <p>↑ Température → ↓ Solubilité (m augmente) → absorption moins efficace</p>
+            </div>
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fas fa-gauge-high"></i></div>
+                <h3>Influence de Pression</h3>
+                <p>↑ Pression → ↑ Solubilité → absorption améliorée (loi de Henry)</p>
+            </div>
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fas fa-calculator"></i></div>
+                <h3>Nombre d'Étages</h3>
+                <p>N = log((Y₀ - m·X₀)/(Y_n - m·X₀)) / log(1/A) pour absorption</p>
+            </div>
+        </div>
+
+        <div class="diagram-container">
+            <h3 style="text-align: center; color: var(--mauve-light); margin-bottom: 1rem;">📊 Constantes de Henry (Exemples)</h3>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Gaz</th><th>Solvant</th><th>m à 25°C</th><th>m à 50°C</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>CO₂</td><td>Eau</td><td>0,034</td><td>0,054</td></tr>
+                    <tr><td>H₂S</td><td>Eau</td><td>0,010</td><td>0,018</td></tr>
+                    <tr><td>NH₃</td><td>Eau</td><td>0,0005</td><td>0,0012</td></tr>
+                    <tr><td>SO₂</td><td>Eau</td><td>0,008</td><td>0,015</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ÉQUATIONS ESSENTIELLES -->
+    <section class="section">
+        <h2 class="section-title">📐 FORMULAIRE COMPLET</h2>
+        <div class="course-grid">
+            <div class="course-card">
+                <div class="card-header" style="background: linear-gradient(135deg, #2c3e66, #1a2a4a);">
+                    <i class="fas fa-calculator"></i>
+                    <h3>Conversion Fractions → Rapports</h3>
+                </div>
+                <div class="card-body">
+                    <div class="formula">Y = y / (1 - y)</div>
+                    <div class="formula">X = x / (1 - x)</div>
+                    <div class="formula" style="margin-top: 0.5rem;">y = Y / (1 + Y)</div>
+                    <div class="formula">x = X / (1 + X)</div>
+                </div>
+            </div>
+            
+            <div class="course-card">
+                <div class="card-header" style="background: linear-gradient(135deg, #2c3e66, #1a2a4a);">
+                    <i class="fas fa-chart-gantt"></i>
+                    <h3>Calcul des Étages</h3>
+                </div>
+                <div class="card-body">
+                    <div class="formula">Y_suivant = Y_actuel / (1 + m·G'/L')</div>
+                    <div class="formula">X_sortant = Y_suivant / m</div>
+                    <div class="formula" style="margin-top: 0.5rem;">Rendement = (Y₀ - Y_n)/Y₀ × 100</div>
+                </div>
+            </div>
+            
+            <div class="course-card">
+                <div class="card-header" style="background: linear-gradient(135deg, #2c3e66, #1a2a4a);">
+                    <i class="fas fa-thermometer-half"></i>
+                    <h3>Bilan Thermique</h3>
+                </div>
+                <div class="card-body">
+                    <div class="formula">Q = G'·Cp_gaz·ΔT_gaz = L'·Cp_liq·ΔT_liq</div>
+                    <div class="formula">T_sortie ≈ (T_entrée·Cp·débit + T_solvant·Cp·débit) / Σ(Cp·débit)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- APPEL À L'ACTION -->
+    <section class="section" style="background: linear-gradient(135deg, var(--surface), var(--bg-deep)); border-radius: 32px; margin: 2rem auto;">
+        <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+            <h2 style="color: var(--mauve-light); margin-bottom: 1rem;">🚀 Prêt à Simuler ?</h2>
+            <p style="margin-bottom: 2rem;">Accédez à notre simulateur interactif pour appliquer ces concepts et dimensionner vos colonnes d'absorption/désorption.</p>
+            <div class="btn-group">
+                <a href="/Shemaprocede" class="btn btn-primary"><i class="fas fa-chalkboard-user"></i> Lancer le Simulateur</a>
+                <a href="/absorption" class="btn btn-outline"><i class="fas fa-chart-line"></i> McCabe-Thiele</a>
+                <a href="/desorption" class="btn btn-outline"><i class="fas fa-chart-simple"></i> Désorption</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>YOUSSAMAD</h4>
+                <p>Expertise en phénomènes de transfert</p>
+                <p>Ingénierie des procédés chimiques</p>
+            </div>
+            <div class="footer-col">
+                <h4>Ressources</h4>
+                <p>Cours Absorption</p>
+                <p>Cours Désorption</p>
+                <p>Simulateur interactif</p>
+                <p>Documentation technique</p>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <p>📧 Ysamad070@gmail.com</p>
+                <p>🔬 Département Chimie & Environnement</p>
+                <p>📞 +212 (0)7 66 99 18 52</p>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 YOUSSAMAD — Tous droits réservés | Excellence en Génie Chimique
+        </div>
+    </footer>
+
+    <script>
+        // Animation au scroll
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.course-card, .concept-card, .diagram-container').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+        
+        // Navigation active
+        const sections = document.querySelectorAll('section[id]');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (scrollY >= sectionTop) current = section.getAttribute('id');
+            });
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
